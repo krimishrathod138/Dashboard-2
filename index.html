@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sorich Foils – Liquidity Command Center</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 0% 0%, #1d2345 0, #020617 40%, #000 100%);
+      --card-bg: rgba(15, 23, 42, 0.88);
+      --glass-bg: rgba(15, 23, 42, 0.65);
+      --accent-1: #38bdf8;
+      --accent-2: #a855f7;
+      --accent-3: #22c55e;
+      --accent-4: #f97373;
+      --text-main: #f9fafb;
+      --text-soft: #cbd5f5;
+      --text-muted: #94a3b8;
+      --border-soft: rgba(148, 163, 184, 0.35);
+      --radius-xl: 22px;
+      --shadow-deep: 0 40px 80px rgba(15, 23, 42, 0.95);
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      min-height: 100vh;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      padding: 26px;
+    }
+    .frame {
+      width: 100%;
+      max-width: 1440px;
+      background: radial-gradient(circle at top, rgba(56, 189, 248, 0.25), transparent 55%) fixed,
+                  radial-gradient(circle at 80% 20%, rgba(168, 85, 247, 0.35), transparent 55%) fixed,
+                  rgba(15, 23, 42, 0.96);
+      border-radius: 30px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      box-shadow: var(--shadow-deep);
+      padding: 20px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .frame::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(135deg, rgba(56, 189, 248, 0.08), transparent 55%),
+        linear-gradient(-135deg, rgba(168, 85, 247, 0.08), transparent 55%);
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+    .frame-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    /* TOP BAR ------------------------------------------------------- */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .brand-line {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .brand-name {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+    }
+    .brand-highlight {
+      background: linear-gradient(120deg, #38bdf8, #a855f7);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .brand-chip {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--text-soft);
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .control-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill-group {
+      display: inline-flex;
+      padding: 3px;
+      background: rgba(15, 23, 42, 0.7);
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      backdrop-filter: blur(16px);
+    }
+    .pill {
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11px;
+      color: var(--text-soft);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease-out;
+    }
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #38bdf8;
+    }
+    .pill-dot.green { background: var(--accent-3); }
+    .pill-dot.violet { background: var(--accent-2); }
+    .pill-dot.red { background: var(--accent-4); }
+    .pill.active {
+      background: radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.4), rgba(15, 23, 42, 0.9));
+      color: #e5f2ff;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.65);
+    }
+    .year-select-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      backdrop-filter: blur(18px);
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+    .year-select-wrap span {
+      text-transform: lowercase;
+      letter-spacing: 0.12em;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    select {
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 12px;
+    }
+    /* HERO KPIs ----------------------------------------------------- */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1.1fr 1.1fr;
+      gap: 14px;
+    }
+    .hero-card {
+      position: relative;
+      border-radius: 26px;
+      padding: 16px 18px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.5));
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      box-shadow: 0 28px 60px rgba(15, 23, 42, 0.92);
+      overflow: hidden;
+      backdrop-filter: blur(22px);
+    }
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle at 20% 0%, rgba(56, 189, 248, 0.45), transparent 55%);
+      opacity: 0.9;
+      mix-blend-mode: screen;
+    }
+    .hero-card:nth-child(2)::before {
+      background: radial-gradient(circle at 100% 0%, rgba(34, 197, 94, 0.45), transparent 55%);
+    }
+    .hero-card:nth-child(3)::before {
+      background: radial-gradient(circle at 100% 0%, rgba(168, 85, 247, 0.55), transparent 55%);
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .hero-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .hero-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: rgba(226, 232, 240, 0.85);
+    }
+    .hero-tag {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: var(--text-soft);
+    }
+    .hero-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .hero-main {
+      font-size: 30px;
+      font-weight: 700;
+    }
+    .hero-unit {
+      font-size: 13px;
+      color: rgba(226, 232, 240, 0.9);
+    }
+    .hero-sub {
+      font-size: 12px;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+    .chip-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.7);
+      font-size: 11px;
+      margin-top: 4px;
+    }
+    .chip-mini span.value {
+      font-weight: 600;
+      color: #bbf7d0;
+    }
+    .hero-negative .hero-main,
+    .hero-negative .chip-mini span.value {
+      color: #fecaca;
+    }
+    /* SMALL KPIs ---------------------------------------------------- */
+    .small-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .small-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border-radius: 18px;
+      padding: 11px 13px;
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .small-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+    .small-main-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .small-main {
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .small-unit {
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+    .small-foot {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .badge-soft {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163 184, 0.55);
+      font-size: 10px;
+      color: var(--text-soft);
+    }
+    /* CHART SECTION ------------------------------------------------- */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1.1fr;
+      gap: 16px;
+      margin-top: 4px;
+    }
+    .chart-card {
+      background: var(--card-bg);
+      border-radius: 22px;
+      padding: 14px 15px 16px;
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      box-shadow: 0 26px 60px rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(18px);
+      position: relative;
+      overflow: hidden;
+    }
+    .chart-card::before {
+      content: "";
+      position: absolute;
+      inset: -35%;
+      background: radial-gradient(circle at 10% 0%, rgba(56, 189, 248, 0.3), transparent 60%);
+      opacity: 0.8;
+      mix-blend-mode: screen;
+    }
+    .chart-inner {
+      position: relative;
+      z-index: 1;
+    }
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .chart-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+    }
+    .chart-sub {
+      font-size: 11px;
+      color: var(--text-soft);
+      margin-bottom: 8px;
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+    }
+    .legend-dot.in { background: var(--accent-3); }
+    .legend-dot.out { background: var(--accent-4); }
+    .legend-dot.net { background: #facc15; }
+    .legend-dot.wc { background: var(--accent-1); }
+    .legend-dot.dso { background: #facc15; }
+    .legend-dot.dpo { background: var(--accent-3); }
+    .legend-dot.dio { background: var(--accent-2); }
+    .chart-wrap {
+      position: relative;
+      height: 290px;
+    }
+    /* RESPONSIVE ---------------------------------------------------- */
+    @media (max-width: 1100px) {
+      .hero-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .hero-grid > :first-child {
+        grid-column: span 2;
+      }
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 900px) {
+      body {
+        padding: 14px;
+      }
+      .frame {
+        border-radius: 22px;
+      }
+      .small-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 700px) {
+      .top-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+      .small-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="frame">
+  <div class="frame-inner">
+    <!-- TOP BAR -->
+    <header class="top-bar">
+      <div class="brand-block">
+        <div class="brand-line">
+          <div class="brand-name">
+            Financial<span class="brand-highlight">Dashboard</span>
+          </div>
+          <span class="brand-chip">Cash Flow &amp; Working Capital Command Center</span>
+        </div>
+        <p class="brand-sub" id="year-subtitle">
+          FY 25–26 (Sep) · Live view of cash runway, inflows, outflows and efficiency ratios.
+        </p>
+      </div>
+      <div class="control-row">
+        <div class="pill-group">
+          <button class="pill active" data-view="cash">
+            <span class="pill-dot green"></span>
+            Cash View
+          </button>
+          <button class="pill" data-view="wc">
+            <span class="pill-dot violet"></span>
+            Working Capital
+          </button>
+        </div>
+        <div class="year-select-wrap">
+          <span>PERIOD</span>
+          <select id="yearSelect">
+            <option value="FY 25-26 Sep" selected>FY 25–26 (Sep)</option>
+            <option value="FY 24-25">FY 24–25</option>
+            <option value="FY 23-24">FY 23–24</option>
+            <option value="FY 22-23">FY 22–23</option>
+            <option value="FY 21-22">FY 21–22</option>
+          </select>
+        </div>
+      </div>
+    </header>
+    <!-- HERO KPIs -->
+    <section class="hero-grid">
+      <!-- Net Cash Flow -->
+      <article class="hero-card" id="netcash-card">
+        <div class="hero-inner">
+          <div class="hero-label-row">
+            <span class="hero-label" id="netcash-label">Net Cash Flow</span>
+            <span class="hero-tag" id="netcash-direction-tag">Healthy Surplus</span>
+          </div>
+          <div class="hero-value-row">
+            <span class="hero-main" id="netcash-main"></span>
+            <span class="hero-unit">INR</span>
+          </div>
+          <p class="hero-sub" id="netcash-sub">
+            Movement between total cash inflows and outflows for the selected year.
+          </p>
+          <div class="chip-mini">
+            <span id="ocf-label">Operating Cash Flow</span>
+            <span class="value" id="hero-ocf"></span>
+          </div>
+        </div>
+      </article>
+      <!-- Cash Runway -->
+      <article class="hero-card" id="runway-card">
+        <div class="hero-inner">
+          <div class="hero-label-row">
+            <span class="hero-label" id="runway-label">Cash Runway</span>
+            <span class="hero-tag" id="runway-tag">Based on avg. monthly burn</span>
+          </div>
+          <div class="hero-value-row">
+            <span class="hero-main" id="runway-main"></span>
+            <span class="hero-unit" id="runway-unit">months</span>
+          </div>
+          <p class="hero-sub" id="runway-sub">
+            How long the business can run at current burn rate without fresh funding.
+          </p>
+          <div class="chip-mini">
+            <span id="burn-label">Monthly Burn</span>
+            <span class="value" id="burn-main"></span>
+          </div>
+        </div>
+      </article>
+      <!-- Free Cash Flow -->
+      <article class="hero-card" id="fcf-card">
+        <div class="hero-inner">
+          <div class="hero-label-row">
+            <span class="hero-label" id="fcf-label">Free Cash Flow</span>
+            <span class="hero-tag" id="fcf-tag">Post capex</span>
+          </div>
+          <div class="hero-value-row">
+            <span class="hero-main" id="fcf-main"></span>
+            <span class="hero-unit">INR</span>
+          </div>
+          <p class="hero-sub" id="fcf-sub">
+            Cash available for debt repayment, dividends and growth investments.
+          </p>
+          <div class="chip-mini">
+            <span id="fcf-ratio-label">FCF / Revenue</span>
+            <span class="value" id="fcf-ratio"></span>
+          </div>
+        </div>
+      </article>
+    </section>
+    <!-- SMALL KPIs -->
+    <section class="small-grid">
+      <article class="small-card" id="card-inflow">
+        <span class="small-label" id="inflow-label">Cash Inflow</span>
+        <div class="small-main-row">
+          <div>
+            <span class="small-main" id="inflow-main"></span>
+            <span class="small-unit" id="inflow-unit">INR</span>
+          </div>
+          <span class="badge-soft" id="inflow-badge">Collections, Other Income</span>
+        </div>
+        <p class="small-foot" id="inflow-foot">Total receipts during the financial year.</p>
+      </article>
+      <article class="small-card" id="card-outflow">
+        <span class="small-label" id="outflow-label">Cash Outflow</span>
+        <div class="small-main-row">
+          <div>
+            <span class="small-main" id="outflow-main"></span>
+            <span class="small-unit" id="outflow-unit">INR</span>
+          </div>
+          <span class="badge-soft" id="outflow-badge">Opex, Capex, Finance</span>
+        </div>
+        <p class="small-foot" id="outflow-foot">Includes operating, investing and financing outflows.</p>
+      </article>
+      <article class="small-card" id="card-wc-days">
+        <span class="small-label">Working Capital Days</span>
+        <div class="small-main-row">
+          <div>
+            <span class="small-main" id="wc-days-main"></span>
+            <span class="small-unit">days</span>
+          </div>
+          <span class="badge-soft" id="wc-trend-badge">Improving vs LY</span>
+        </div>
+        <p class="small-foot" id="wc-foot">Net working capital expressed as days of sales.</p>
+      </article>
+
+      <article class="small-card" id="card-bank-util">
+        <span class="small-label" id="bankutil-label">Bank Utilisation</span>
+        <div class="small-main-row">
+          <div>
+            <span class="small-main" id="bankutil-main"></span>
+            <span class="small-unit" id="bankutil-unit">of limit</span>
+          </div>
+          <span class="badge-soft" id="bankutil-badge">Sanction vs Drawn</span>
+        </div>
+        <p class="small-foot" id="bankutil-foot">Average fund based limit utilisation across the year.</p>
+      </article>
+    </section>
+    <!-- CHARTS -->
+    <section class="charts-grid">
+      <!-- Cash Flow Trend -->
+      <article class="chart-card" id="cash-chart-card">
+        <div class="chart-inner">
+          <div class="chart-header">
+            <span class="chart-title" id="cash-chart-title">CASH FLOW TRENDS</span>
+            <span class="badge-soft" id="cash-chart-badge">5-year stacked cash view</span>
+          </div>
+          <p class="chart-sub" id="cash-chart-sub">
+            Inflows vs outflows with net cash line to visualise liquidity cycles over time.
+          </p>
+          <div class="chart-wrap">
+            <canvas id="cashFlowChart"></canvas>
+          </div>
+          <div class="chart-legend" id="cash-chart-legend">
+            <span class="legend-item"><span class="legend-dot in"></span>Cash Inflow</span>
+            <span class="legend-item"><span class="legend-dot out"></span>Cash Outflow</span>
+            <span class="legend-item"><span class="legend-dot net"></span>Net Cash Flow</span>
+          </div>
+        </div>
+      </article>
+      <!-- WC & Efficiency -->
+      <article class="chart-card" id="wc-chart-card">
+        <div class="chart-inner">
+          <div class="chart-header">
+            <span class="chart-title" id="wc-chart-title">WORKING CAPITAL & EFFICIENCY</span>
+            <span class="badge-soft" id="wc-chart-badge">DSO · DPO · DIO</span>
+          </div>
+          <p class="chart-sub" id="wc-chart-sub">
+            Days-based efficiency metrics to track cash conversion cycle and process discipline.
+          </p>
+          <div class="chart-wrap">
+            <canvas id="wcChart"></canvas>
+          </div>
+          <div class="chart-legend" id="wc-chart-legend">
+            <span class="legend-item"><span class="legend-dot wc"></span>WC Days</span>
+            <span class="legend-item"><span class="legend-dot dso"></span>DSO</span>
+            <span class="legend-item"><span class="legend-dot dpo"></span>DPO</span>
+            <span class="legend-item"><span class="legend-dot dio"></span>DIO</span>
+          </div>
+        </div>
+      </article>
+    </section>
+  </div>
+</div>
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // ========= DATA =========
+  const years = ["FY 21-22", "FY 22-23", "FY 23-24", "FY 24-25", "FY 25-26 Sep"];
+  const liquidityData = {
+    "FY 25-26 Sep": {
+      cashIn: 160000000,
+      cashOut: 150000000,
+      operatingCF: 18500000,
+      freeCF: 12000000,
+      fcfPct: 7,
+      wcDays: 65,
+      dso: 40,
+      dpo: 32,
+      dio: 55,
+      bankUtilPct: 62,
+      burnRate: 5500000,
+      runwayMonths: 12
+    },
+    "FY 24-25": {
+      cashIn: 420000000,
+      cashOut: 410000000,
+      operatingCF: 26000000,
+      freeCF: 19000000,
+      fcfPct: 5,
+      wcDays: 72,
+      dso: 45,
+      dpo: 36,
+      dio: 60,
+      bankUtilPct: 68,
+      burnRate: 7200000,
+      runwayMonths: 10
+    },
+    "FY 23-24": {
+      cashIn: 190000000,
+      cashOut: 182000000,
+      operatingCF: 21000000,
+      freeCF: 14500000,
+      fcfPct: 8,
+      wcDays: 80,
+      dso: 48,
+      dpo: 30,
+      dio: 65,
+      bankUtilPct: 74,
+      burnRate: 6500000,
+      runwayMonths: 9
+    },
+    "FY 22-23": {
+      cashIn: 135000000,
+      cashOut: 140000000,
+      operatingCF: 6000000,
+      freeCF: -2000000,
+      fcfPct: -2,
+      wcDays: 95,
+      dso: 55,
+      dpo: 28,
+      dio: 75,
+      bankUtilPct: 82,
+      burnRate: 9000000,
+      runwayMonths: 6
+    },
+    "FY 21-22": {
+      cashIn: 160000000,
+      cashOut: 158000000,
+      operatingCF: 9000000,
+      freeCF: 4000000,
+      fcfPct: 3,
+      wcDays: 105,
+      dso: 60,
+      dpo: 25,
+      dio: 80,
+      bankUtilPct: 88,
+      burnRate: 9500000,
+      runwayMonths: 5
+    }
+  };
+  // ========= FORMAT HELPERS =========
+  const asINR = (v) =>
+    typeof v === "number" ? v.toLocaleString("en-IN") : "--";
+  const asPercent = (v) =>
+    typeof v === "number"
+      ? v.toLocaleString("en-IN", { maximumFractionDigits: 1 }) + "%"
+      : "--";
+  // ========= DOM ELEMENTS =========
+  const yearSelect = document.getElementById("yearSelect");
+  const yearSubtitle = document.getElementById("year-subtitle");
+  const netCashCard = document.getElementById("netcash-card");
+  const fcfCard = document.getElementById("fcf-card");
+  const netCashMain = document.getElementById("netcash-main");
+  const netCashDirectionTag = document.getElementById("netcash-direction-tag");
+  const netCashLabel = document.getElementById("netcash-label");
+  const netCashSub = document.getElementById("netcash-sub");
+  const heroOcf = document.getElementById("hero-ocf");
+  const ocfLabel = document.getElementById("ocf-label");
+  const runwayCard = document.getElementById("runway-card");
+  const runwayMain = document.getElementById("runway-main");
+  const burnMain = document.getElementById("burn-main");
+  const runwayLabel = document.getElementById("runway-label");
+  const runwayTag = document.getElementById("runway-tag");
+  const runwayUnit = document.getElementById("runway-unit");
+  const runwaySub = document.getElementById("runway-sub");
+  const burnLabel = document.getElementById("burn-label");
+  const fcfMain = document.getElementById("fcf-main");
+  const fcfRatio = document.getElementById("fcf-ratio");
+  const fcfLabel = document.getElementById("fcf-label");
+  const fcfTag = document.getElementById("fcf-tag");
+  const fcfSub = document.getElementById("fcf-sub");
+  const fcfRatioLabel = document.getElementById("fcf-ratio-label");
+  const inflowMain = document.getElementById("inflow-main");
+  const inflowLabel = document.getElementById("inflow-label");
+  const inflowUnit = document.getElementById("inflow-unit");
+  const inflowBadge = document.getElementById("inflow-badge");
+  const inflowFoot = document.getElementById("inflow-foot");
+  const outflowMain = document.getElementById("outflow-main");
+  const outflowLabel = document.getElementById("outflow-label");
+  const outflowUnit = document.getElementById("outflow-unit");
+  const outflowBadge = document.getElementById("outflow-badge");
+  const outflowFoot = document.getElementById("outflow-foot");
+  const wcDaysMain = document.getElementById("wc-days-main");
+  const wcTrendBadge = document.getElementById("wc-trend-badge");
+  const wcFoot = document.getElementById("wc-foot");
+  const bankUtilMain = document.getElementById("bankutil-main");
+  const bankUtilLabel = document.getElementById("bankutil-label");
+  const bankUtilUnit = document.getElementById("bankutil-unit");
+  const bankUtilBadge = document.getElementById("bankutil-badge");
+  const bankUtilFoot = document.getElementById("bankutil-foot");
+  const cashChartCard = document.getElementById("cash-chart-card");
+  const wcChartCard = document.getElementById("wc-chart-card");
+  const cashChartTitle = document.getElementById("cash-chart-title");
+  const cashChartBadge = document.getElementById("cash-chart-badge");
+  const cashChartSub = document.getElementById("cash-chart-sub");
+  const wcChartTitle = document.getElementById("wc-chart-title");
+  const wcChartBadge = document.getElementById("wc-chart-badge");
+  const wcChartSub = document.getElementById("wc-chart-sub");
+  const viewPills = document.querySelectorAll(".pill-group .pill");
+  // ========= CHART DATA ARRAYS =========
+  const inflowSeries = years.map((y) => liquidityData[y].cashIn);
+  const outflowSeries = years.map((y) => liquidityData[y].cashOut);
+  const netSeries = years.map((y) => liquidityData[y].cashIn - liquidityData[y].cashOut);
+  const wcSeries = years.map((y) => liquidityData[y].wcDays);
+  const dsoSeries = years.map((y) => liquidityData[y].dso);
+  const dpoSeries = years.map((y) => liquidityData[y].dpo);
+  const dioSeries = years.map((y) => liquidityData[y].dio);
+  // ========= CHARTS =========
+  const cfCtx = document.getElementById("cashFlowChart").getContext("2d");
+  const cashFlowChart = new Chart(cfCtx, {
+    type: "bar",
+    data: {
+      labels: years,
+      datasets: [
+        {
+          label: "Cash Inflow",
+          data: inflowSeries,
+          backgroundColor: "rgba(34, 197, 94, 0.9)",
+          borderColor: "rgba(34, 197, 94, 1)",
+          borderWidth: 1,
+          borderRadius: 7,
+          stack: "cash"
+        },
+        {
+          label: "Cash Outflow",
+          data: outflowSeries,
+          backgroundColor: "rgba(248, 113, 113, 0.9)",
+          borderColor: "rgba(248, 113, 113, 1)",
+          borderWidth: 1,
+          borderRadius: 7,
+          stack: "cash"
+        },
+        {
+          label: "Net Cash Flow",
+          type: "line",
+          data: netSeries,
+          borderColor: "rgba(250, 204, 21, 1)",
+          backgroundColor: "rgba(250, 204, 21, 0.18)",
+          borderWidth: 2,
+          tension: 0.35,
+          pointRadius: 3,
+          pointHoverRadius: 4,
+          yAxisID: "y1"
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        x: {
+          ticks: { color: "#9ca3af", font: { size: 11 } },
+          grid: { display: false }
+        },
+        y: {
+          position: "left",
+          stacked: true,
+          ticks: {
+            color: "#9ca3af",
+            font: { size: 10 },
+            callback: (v) => v.toLocaleString("en-IN")
+          },
+          grid: { color: "rgba(30,64,175,0.35)" }
+        },
+        y1: {
+          position: "right",
+          ticks: {
+            color: "#9ca3af",
+            font: { size: 10 },
+            callback: (v) => v.toLocaleString("en-IN")
+          },
+          grid: { drawOnChartArea: false }
+        }
+      },
+      plugins: {
+        legend: {
+          labels: { color: "#e5e7eb", font: { size: 11 } }
+        }
+      }
+    }
+  });
+  const wcCtx = document.getElementById("wcChart").getContext("2d");
+  const wcChart = new Chart(wcCtx, {
+    type: "line",
+    data: {
+      labels: years,
+      datasets: [
+        {
+          label: "WC Days",
+          data: wcSeries,
+          borderColor: "rgba(56, 189, 248, 1)",
+          backgroundColor: "rgba(56, 189, 248, 0.22)",
+          borderWidth: 2,
+          tension: 0.35,
+          pointRadius: 3,
+          pointHoverRadius: 4
+        },
+        {
+          label: "DSO",
+          data: dsoSeries,
+          borderColor: "rgba(250, 204, 21, 1)",
+          backgroundColor: "rgba(250, 204, 21, 0.2)",
+          borderWidth: 2,
+          tension: 0.35,
+          pointRadius: 3,
+          pointHoverRadius: 4
+        },
+        {
+          label: "DPO",
+          data: dpoSeries,
+          borderColor: "rgba(34, 197, 94, 1)",
+          backgroundColor: "rgba(34, 197, 94, 0.2)",
+          borderWidth: 2,
+          tension: 0.35,
+          pointRadius: 3,
+          pointHoverRadius: 4
+        },
+        {
+          label: "DIO",
+          data: dioSeries,
+          borderColor: "rgba(168, 85, 247, 1)",
+          backgroundColor: "rgba(168, 85, 247, 0.2)",
+          borderWidth: 2,
+          tension: 0.35,
+          pointRadius: 3,
+          pointHoverRadius: 4
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        x: {
+          ticks: { color: "#9ca3af", font: { size: 11 } },
+          grid: { display: false }
+        },
+        y: {
+          ticks: {
+            color: "#9ca3af",
+            font: { size: 10 },
+            callback: (v) => v.toLocaleString("en-IN")
+          },
+          grid: { color: "rgba(30,64,175,0.35)" }
+        }
+      },
+      plugins: {
+        legend: {
+          labels: { color: "#e5e7eb", font: { size: 11 } }
+        }
+      }
+    }
+  });
+  // ========= VIEW STATE =========
+  let currentView = "cash";
+  let currentYearKey = "FY 25-26 Sep";
+  function getScenarioData(base, mode) {
+    if (!base) return null;
+    // Clone base data
+    const d = { ...base };
+    if (mode === "stress") {
+      // Simple stress scenario: lower inflows, higher outflows, worse WC, tighter runway
+      d.cashIn = Math.round(d.cashIn * 0.9);
+      d.cashOut = Math.round(d.cashOut * 1.1);
+      d.operatingCF = Math.round(d.operatingCF * 0.8);
+      d.freeCF = Math.round(d.freeCF * 0.75);
+      d.fcfPct = d.fcfPct - 3;
+      d.wcDays = d.wcDays + 12;
+      d.dso = d.dso + 8;
+      d.dpo = Math.max(0, d.dpo - 4);
+      d.dio = d.dio + 10;
+      d.bankUtilPct = Math.min(100, d.bankUtilPct + 10);
+      d.burnRate = Math.round(d.burnRate * 1.25);
+      d.runwayMonths = Math.max(2, Math.round(d.runwayMonths * 0.7));
+    } else if (mode === "wc") {
+      // WC focus – keep numbers same but you could slightly smooth them if needed
+      d.wcDays = d.wcDays;
+      d.dso = d.dso;
+      d.dpo = d.dpo;
+      d.dio = d.dio;
+    }
+    return d;
+  }
+  // ========= UPDATE UI =========
+  function updateYear(yearKey) {
+    currentYearKey = yearKey;
+    const base = liquidityData[yearKey];
+    const d = getScenarioData(base, currentView);
+    if (!d) return;
+    // Subtitle by view
+    let subtitleCore = yearKey.replace("-", "–");
+    if (currentView === "cash") {
+      yearSubtitle.textContent =
+        subtitleCore +
+        " · Live view of cash runway, inflows, outflows and efficiency ratios.";
+    } else if (currentView === "wc") {
+      yearSubtitle.textContent =
+        subtitleCore +
+        " · Working capital lens on receivables, payables and inventory efficiency.";
+    } else if (currentView === "stress") {
+      yearSubtitle.textContent =
+        subtitleCore +
+        " · Stress-tested view assuming weaker collections and higher cost pressure.";
+    }
+    const netCash = d.cashIn - d.cashOut;
+    netCashMain.textContent = asINR(netCash);
+    heroOcf.textContent = asINR(d.operatingCF) + " INR";
+    let directionLabel = "Neutral";
+    let tagText = "Net position is balanced";
+    if (netCash > 0) {
+      directionLabel = currentView === "stress" ? "Surplus (Stress-Tested)" : "Healthy Surplus";
+      tagText = "Net inflows exceed outflows";
+      netCashCard.classList.remove("hero-negative");
+    } else if (netCash < 0) {
+      directionLabel = currentView === "stress" ? "Deficit – Under Stress" : "Deficit";
+      tagText = "Outflows exceed inflows";
+      netCashCard.classList.add("hero-negative");
+    }
+    netCashDirectionTag.textContent = directionLabel;
+    netCashDirectionTag.title = tagText;
+    // Runway + burn
+    if (currentView === "wc") {
+      runwayLabel.textContent = "Cash Conversion Cycle";
+      runwayTag.textContent = "DSO + DIO – DPO";
+      runwayUnit.textContent = "days";
+      runwayMain.textContent =
+        typeof d.wcDays === "number" ? d.wcDays.toString() : "--";
+      runwaySub.textContent =
+        "Number of days cash is locked in receivables and inventory net of payables.";
+      burnLabel.textContent = "Key Driver";
+      burnMain.textContent = "DSO / DPO / DIO mix";
+    } else {
+      runwayLabel.textContent =
+        currentView === "stress" ? "Cash Runway (Stress)" : "Cash Runway";
+      runwayTag.textContent =
+        currentView === "stress"
+          ? "Runway under adverse scenario"
+          : "Based on avg. monthly burn";
+      runwayUnit.textContent = "months";
+      runwayMain.textContent =
+        typeof d.runwayMonths === "number"
+          ? d.runwayMonths.toLocaleString("en-IN", { maximumFractionDigits: 1 })
+          : "--";
+      runwaySub.textContent =
+        currentView === "stress"
+          ? "Estimated runway if inflows weaken and costs rise vs current plan."
+          : "How long the business can run at current burn rate without fresh funding.";
+      burnLabel.textContent = "Monthly Burn";
+      burnMain.textContent = asINR(d.burnRate) + " / month";
+    }
+    // FCF
+    fcfMain.textContent = asINR(d.freeCF);
+    fcfRatio.textContent = asPercent(d.fcfPct);
+    if (d.freeCF < 0) {
+      fcfCard.classList.add("hero-negative");
+    } else {
+      fcfCard.classList.remove("hero-negative");
+    }
+    if (currentView === "stress") {
+      fcfLabel.textContent = "Free Cash Flow (Stress)";
+      fcfTag.textContent = "After stressed capex & opex";
+      fcfSub.textContent =
+        "Cushion available for debt service and growth if downside risks materialise.";
+      fcfRatioLabel.textContent = "FCF / Revenue (Stress)";
+    } else {
+      fcfLabel.textContent = "Free Cash Flow";
+      fcfTag.textContent = "Post capex";
+      fcfSub.textContent =
+        "Cash available for debt repayment, dividends and growth investments.";
+      fcfRatioLabel.textContent = "FCF / Revenue";
+    }
+    // Small KPIs
+    inflowMain.textContent = asINR(d.cashIn);
+    outflowMain.textContent = asINR(d.cashOut);
+    wcDaysMain.textContent =
+      typeof d.wcDays === "number" ? d.wcDays.toString() : "--";
+    bankUtilMain.textContent = asPercent(d.bankUtilPct);
+    if (currentView === "wc") {
+      inflowLabel.textContent = "Receivables (Proxy)";
+      inflowUnit.textContent = "INR";
+      inflowBadge.textContent = "Customer collections";
+      inflowFoot.textContent = "Estimated annual collections driving receivables build-up.";
+      outflowLabel.textContent = "Payables (Proxy)";
+      outflowUnit.textContent = "INR";
+      outflowBadge.textContent = "Supplier & credit terms";
+      outflowFoot.textContent =
+        "Payables supporting the working capital structure.";
+      wcFoot.textContent =
+        "Net working capital converted to sales days – impact of DSO, DPO and DIO.";
+      bankUtilLabel.textContent = "WC Limit Utilisation";
+      bankUtilUnit.textContent = "of limit";
+      bankUtilBadge.textContent = "Bank WC lines";
+      bankUtilFoot.textContent =
+        "Average utilisation of bank working capital limits during the period.";
+    } else if (currentView === "stress") {
+      inflowLabel.textContent = "Cash Inflow (Stress)";
+      inflowUnit.textContent = "INR";
+      inflowBadge.textContent = "Collections under downside";
+      inflowFoot.textContent =
+        "Projected receipts assuming slower collections and lower volumes.";
+      outflowLabel.textContent = "Cash Outflow (Stress)";
+      outflowUnit.textContent = "INR";
+      outflowBadge.textContent = "Opex, Capex, Finance (High)";
+      outflowFoot.textContent =
+        "Outflows assuming cost inflation and elevated interest outgo.";
+      wcFoot.textContent =
+        "Stress scenario WC days indicating higher cash lock-in.";
+      bankUtilLabel.textContent = "Bank Utilisation (Stress)";
+      bankUtilUnit.textContent = "of limit";
+      bankUtilBadge.textContent = "Peak utilisation";
+      bankUtilFoot.textContent =
+        "Indicative fund based utilisation if stress persists.";
+    } else {
+      inflowLabel.textContent = "Cash Inflow";
+      inflowUnit.textContent = "INR";
+      inflowBadge.textContent = "Collections, Other Income";
+      inflowFoot.textContent = "Total receipts during the financial year.";
+      outflowLabel.textContent = "Cash Outflow";
+      outflowUnit.textContent = "INR";
+      outflowBadge.textContent = "Opex, Capex, Finance";
+      outflowFoot.textContent =
+        "Includes operating, investing and financing outflows.";
+      wcFoot.textContent =
+        "Net working capital expressed as days of sales.";
+      bankUtilLabel.textContent = "Bank Utilisation";
+      bankUtilUnit.textContent = "of limit";
+      bankUtilBadge.textContent = "Sanction vs Drawn";
+      bankUtilFoot.textContent =
+        "Average fund based limit utilisation across the year.";
+    }
+    // WC trend vs previous year (simple compare using scenario WC)
+    const idx = years.indexOf(yearKey);
+    if (idx > 0) {
+      const prevYear = years[idx - 1];
+      const prevBase = liquidityData[prevYear];
+      const prevScenario = getScenarioData(prevBase, currentView);
+      const prevWC = prevScenario ? prevScenario.wcDays : prevBase.wcDays;
+      if (d.wcDays < prevWC) {
+        wcTrendBadge.textContent = "Improving vs " + prevYear;
+      } else if (d.wcDays > prevWC) {
+        wcTrendBadge.textContent = "Higher vs " + prevYear;
+      } else {
+        wcTrendBadge.textContent = "Flat vs " + prevYear;
+      }
+    } else {
+      wcTrendBadge.textContent = "Base Year";
+    }
+    // Chart captions by mode (charts themselves remain comparable across modes)
+    if (currentView === "cash") {
+      cashChartTitle.textContent = "CASH FLOW TRENDS";
+      cashChartBadge.textContent = "5-year stacked cash view";
+      cashChartSub.textContent =
+        "Inflows vs outflows with net cash line to visualise liquidity cycles over time.";
+      wcChartTitle.textContent = "WORKING CAPITAL & EFFICIENCY";
+      wcChartBadge.textContent = "DSO · DPO · DIO";
+      wcChartSub.textContent =
+        "Days-based efficiency metrics to track cash conversion cycle and process discipline.";
+    } else if (currentView === "wc") {
+      cashChartTitle.textContent = "CASH SUPPORTING WORKING CAPITAL";
+      cashChartBadge.textContent = "Collections vs disbursements";
+      cashChartSub.textContent =
+        "Long-term pattern of cash receipts and payments that underpins the WC cycle.";
+      wcChartTitle.textContent = "WORKING CAPITAL LEVERS";
+      wcChartBadge.textContent = "Receivables · Payables · Inventory";
+      wcChartSub.textContent =
+        "Focus on DSO, DPO and DIO to identify levers to compress the cash conversion cycle.";
+    } else if (currentView === "stress") {
+      cashChartTitle.textContent = "BASELINE CASH PROFILE";
+      cashChartBadge.textContent = "Historical cash behaviour";
+      cashChartSub.textContent =
+        "Historical inflows, outflows and net cash used as a base to calibrate stress scenarios.";
+      wcChartTitle.textContent = "WC SENSITIVITY CHECK";
+      wcChartBadge.textContent = "DSO · DPO · DIO trajectory";
+      wcChartSub.textContent =
+        "How changes in receivable, payable and inventory days impact liquidity under stress.";
+    }
+  }
+  function setView(mode) {
+    currentView = mode;
+    // Toggle active pill
+    viewPills.forEach((btn) => {
+      const view = btn.getAttribute("data-view");
+      btn.classList.toggle("active", view === mode);
+    });
+    updateYear(currentYearKey);
+  }
+  // Initial
+  setView("cash");
+  // Year selector change
+  yearSelect.addEventListener("change", (e) => {
+    updateYear(e.target.value);
+  });
+  // View pill clicks
+  viewPills.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mode = btn.getAttribute("data-view");
+      if (!mode || mode === currentView) return;
+      setView(mode);
+    });
+  });
+</script>
+</body>
+</html>
